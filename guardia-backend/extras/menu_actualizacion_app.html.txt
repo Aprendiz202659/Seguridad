@@ -1,0 +1,17 @@
+Bloque HTML del menú de publicación de versiones y QR de configuración (retirado del panel). El código está en extras/actualizacion.js.
+
+      <div class="card" style="margin-bottom:14px" id="cardApp" hidden>
+        <b>Actualización de la aplicación del celular</b>
+        <p class="mut" id="appVersionInfo" style="margin:6px 0 10px"></p>
+        <div class="barra" style="margin:0">
+          <input id="appCode" type="number" min="1" placeholder="versionCode (ej. 2)" style="max-width:190px">
+          <input id="appName" placeholder="Nombre de versión (ej. 1.1)" style="max-width:210px">
+          <button class="p" id="btnPublicarApp">Publicar versión</button>
+        </div>
+        <div class="barra" style="margin:10px 0 0">
+          <input id="qrWifi" placeholder="Wi-Fi para la configuración (opcional)" style="max-width:260px">
+          <input id="qrWifiPass" placeholder="Clave del Wi-Fi" style="max-width:200px">
+          <button class="s" id="btnQrConfig">QR de configuración sin cable</button>
+        </div>
+        <p class="mut" style="margin:8px 0 0;font-size:12px">Antes: copia el APK firmado a <b>public/apk/seguridad-&lt;versionCode&gt;.apk</b> y ejecuta <b>firebase deploy --only hosting</b>. Luego pulsa Publicar: los equipos con Device Owner la descargan e instalan solos (revisan cada ~3 h).</p>
+      </div>

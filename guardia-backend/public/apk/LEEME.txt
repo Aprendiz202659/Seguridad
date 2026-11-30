@@ -1,0 +1,1 @@
+Coloca aquí seguridad-<versionCode>.apk

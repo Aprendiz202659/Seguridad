@@ -1,0 +1,58 @@
+/* ---------- Pantalla de acceso ---------- */
+#login { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; overflow:hidden; color:#fff;
+  background:url(../img/red.svg) center/cover no-repeat, radial-gradient(ellipse at 50% 38%,#0a2a66 0%,#04122f 55%,#020a1d 100%); }
+#login[hidden] { display:none; }
+#login::after { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(120,170,255,.22) 1px,transparent 1.4px); background-size:16px 16px;
+  -webkit-mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000); mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000); opacity:.5; pointer-events:none; }
+.lg-escena { position:relative; z-index:1; width:100%; max-width:980px; display:flex; flex-direction:column; align-items:center; gap:34px; }
+
+.lg-marca { display:flex; align-items:center; gap:18px; }
+.lg-escudo { width:96px; height:108px; filter:drop-shadow(0 0 16px rgba(60,140,255,.6)); flex:none; }
+.lg-nombre { font-weight:800; font-size:44px; line-height:.95; letter-spacing:.5px; text-transform:uppercase; }
+.lg-nombre small { font-size:19px; font-weight:700; letter-spacing:0; margin-left:6px; }
+.lg-lema { font-style:italic; font-size:21px; margin-top:6px; color:#e6efff; }
+
+.lg-centro { position:relative; width:100%; max-width:640px; margin-top:26px; }
+.lg-tarjeta { position:relative; padding:58px 38px 34px; border-radius:28px; border:1.5px solid rgba(70,140,255,.75);
+  background:linear-gradient(160deg,rgba(24,64,150,.55),rgba(7,26,76,.78)); backdrop-filter:blur(6px);
+  box-shadow:0 0 38px rgba(30,100,255,.45), inset 0 0 28px rgba(60,130,255,.18); }
+.lg-candado { position:absolute; left:50%; top:-44px; transform:translateX(-50%); width:88px; height:88px; border-radius:50%;
+  display:grid; place-items:center; background:radial-gradient(circle,#0f3d9c,#0a2a70); border:3px solid #2b7cff; box-shadow:0 0 28px rgba(40,120,255,.9); }
+.lg-candado svg { width:44px; height:44px; fill:#fff; }
+.lg-tarjeta h1 { margin:0; text-align:center; font-size:38px; font-weight:700; }
+.lg-sub { margin:6px 0 26px; text-align:center; color:#cfe0fb; font-size:18px; }
+.lg-campo { position:relative; margin-bottom:18px; }
+.lg-campo > svg.ic { position:absolute; left:20px; top:50%; transform:translateY(-50%); width:24px; height:24px; fill:#fff; pointer-events:none; }
+#login .lg-campo input { width:100%; height:62px; padding:0 54px 0 64px; border-radius:18px; font-size:19px; color:#fff;
+  background:rgba(4,16,48,.7); border:1.5px solid rgba(60,130,255,.65); outline:none; box-shadow:inset 0 0 14px rgba(40,100,220,.15); }
+#login .lg-campo input::placeholder { color:#c3d4f2; opacity:.85; }
+#login .lg-campo input:focus { border-color:#6aa8ff; box-shadow:0 0 0 3px rgba(60,130,255,.3); }
+.lg-ojo { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:0; padding:8px; cursor:pointer; line-height:0; }
+.lg-ojo svg { width:26px; height:26px; fill:#d6e3fa; }
+#login #loginErr { min-height:20px; margin:0 0 6px; text-align:center; color:#ff8f8f; font-size:15px; }
+#login #btnLogin { width:100%; height:62px; border:0; border-radius:20px; font-size:22px; font-weight:700; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:12px;
+  background:linear-gradient(180deg,#2c8bff,#0b55e0); box-shadow:0 8px 26px rgba(20,100,255,.6), inset 0 1px 0 rgba(255,255,255,.35); }
+#login #btnLogin:hover { filter:brightness(1.1); }
+#login #btnLogin svg { width:28px; height:28px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* iconos decorativos */
+.lg-deco { position:absolute; display:grid; place-items:center; border-radius:50%; border:1.5px solid rgba(70,140,255,.6); background:rgba(6,24,70,.55); box-shadow:0 0 22px rgba(40,120,255,.35); }
+.lg-deco svg { fill:none; stroke:#5fe3ff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; width:52%; height:52%; }
+.lg-deco.d1 { width:116px; height:116px; left:-150px; top:6px; }
+.lg-deco.d2 { width:140px; height:140px; right:-170px; top:-34px; border-color:#3fc7d8; }
+.lg-deco.d2 svg { stroke:#9cc2ff; width:60%; height:60%; }
+.lg-deco.d3 { width:116px; height:116px; right:-150px; bottom:80px; }
+.lg-deco.d4 { width:130px; height:130px; left:-160px; bottom:-10px; }
+.lg-deco.d5 { width:120px; height:120px; left:50%; bottom:-150px; margin-left:-60px; }
+.lg-hilo { position:absolute; height:1.5px; background:linear-gradient(90deg,rgba(60,140,255,.9),rgba(60,140,255,.2)); transform-origin:0 0; }
+@media (max-height:900px) { .lg-deco.d5 { display:none; } }
+@media (max-width:1100px) { .lg-deco, .lg-hilo { display:none; } .lg-centro { margin-bottom:0; } }
+@media (max-width:560px) {
+  .lg-escudo { width:64px; height:72px; } .lg-nombre { font-size:30px; } .lg-nombre small { font-size:14px; } .lg-lema { font-size:16px; }
+  .lg-escena { gap:20px; } .lg-tarjeta { padding:56px 20px 26px; } .lg-tarjeta h1 { font-size:30px; } .lg-sub { font-size:16px; }
+  #login .lg-campo input { height:56px; font-size:17px; } #login #btnLogin { height:56px; font-size:19px; }
+}
+
+/* Un solo ojo: se oculta el que agrega el navegador (Edge/Chrome) en los campos de contraseña */
+input::-ms-reveal, input::-ms-clear { display: none; }
+input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }

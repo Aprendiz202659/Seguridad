@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad Nacional – Panel</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="escudo" viewBox="0 0 100 112">
+    <path fill="#fff" d="M50 2L8 14v50c0 22 18 38 42 46 24-8 42-24 42-46V14z"/>
+    <path fill="#0b4fb0" d="M50 9L14 19v45c0 18 15 32 36 40 21-8 36-22 36-40V19z"/>
+    <path fill="#fff" d="M50 24l7 24 24 7-24 7-7 24-7-24-24-7 24-7z"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10c0,-1.1 -0.9,-2 -2,-2zM12,17c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2zM15.1,8H8.9V6c0,-1.71 1.39,-3.1 3.1,-3.1 1.71,0 3.1,1.39 3.1,3.1v2z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z"/></symbol>
+  <symbol id="i-ojo-off" viewBox="0 0 24 24"><path d="M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92c1.51,-1.26 2.7,-2.89 3.43,-4.75 -1.73,-4.39 -6,-7.5 -11,-7.5 -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7zM2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 4.38,-0.84l0.42,0.42L19.73,22 21,20.73 3.27,3 2,4.27zM7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 0.65,-0.08l1.55,1.55c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2zM11.84,9.02l3.15,3.15 0.02,-0.16c0,-1.66 -1.34,-3 -3,-3l-0.17,0.01z"/></symbol>
+  <symbol id="logo" viewBox="0 0 24 24">
+    <path fill="#5AB0FF" d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12L21,5l-9,-4z"/>
+    <path fill="#1F5FD1" transform="translate(2.4 2.4) scale(0.8)" d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12L21,5l-9,-4z"/>
+    <path fill="#fff" transform="translate(6.96 7.4) scale(0.42)" d="M18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10c0,-1.1 -0.9,-2 -2,-2zM12,17c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2zM15.1,8H8.9V6c0,-1.71 1.39,-3.1 3.1,-3.1 1.71,0 3.1,1.39 3.1,3.1v2z"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M17,1.01L7,1c-1.1,0 -2,0.9 -2,2v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3c0,-1.1 -0.9,-1.99 -2,-1.99zM17,19H7V5h10v14z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zM12,11.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4,4h6v6H4z M14,4h6v6h-6z M4,14h6v6H4z M14,14h6v6h-6z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1,21h22L12,2 1,21zM13,18h-2v-2h2v2zM13,14h-2v-4h2v4z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M17,7l-1.41,1.41L18.17,11H8v2h10.17l-2.58,2.58L17,17l5,-5zM4,5h8V3H4c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h8v-2H4V5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM10,17l-5,-5 1.41,-1.41L10,14.17l7.59,-7.59L19,8l-9,9z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M12,2C6.47,2 2,6.47 2,12s4.47,10 10,10 10,-4.47 10,-10S17.53,2 12,2zM17,15.59L15.59,17 12,13.41 8.41,17 7,15.59 10.59,12 7,8.41 8.41,7 12,10.59 15.59,7 17,8.41 13.41,12 17,15.59z"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><path d="M15.67,4H14V2h-4v2H8.33C7.6,4 7,4.6 7,5.33v15.33C7,21.4 7.6,22 8.33,22h7.33c0.74,0 1.34,-0.6 1.34,-1.33V5.33C17,4.6 16.4,4 15.67,4z"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><path d="M4,20h4V14H4v6zM10,20h4V9h-4v11zM16,20h4V4h-4v16z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16,11c1.66,0 2.99,-1.34 2.99,-3S17.66,5 16,5c-1.66,0 -3,1.34 -3,3s1.34,3 3,3zM8,11c1.66,0 2.99,-1.34 2.99,-3S9.66,5 8,5C6.34,5 5,6.34 5,8s1.34,3 3,3zM8,13c-2.33,0 -7,1.17 -7,3.5V19h14v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5zM16,13c-0.29,0 -0.62,0.02 -0.97,0.05 1.16,0.84 1.97,1.97 1.97,3.45V19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14,2H6c-1.1,0 -1.99,0.9 -1.99,2L4,20c0,1.1 0.89,2 1.99,2H18c1.1,0 2,-0.9 2,-2V8l-6,-6zM16,18H8v-2h8v2zM16,14H8v-2h8v2zM13,9V3.5L18.5,9H13z"/></symbol>
+</svg>
+
+<section id="login" hidden>
+  <div class="lg-escena">
+    <div class="lg-marca">
+      <svg class="lg-escudo" viewBox="0 0 100 112"><use href="#escudo"/></svg>
+      <div>
+        <div class="lg-nombre">Seguridad<br>Nacional <small>LTDA.</small></div>
+        <div class="lg-lema">sabemos de seguridad</div>
+      </div>
+    </div>
+
+    <div class="lg-centro">
+      <div class="lg-deco d1"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.8 12l2.4 2.4 4-4.4"/></svg></div>
+      <div class="lg-deco d2"><svg viewBox="0 0 24 24"><path d="M3 9.5l11-4.2 2.2 5.6-11 4.2z"/><path d="M16.2 10.9l3.3-1.2.8 2.1-3.3 1.2M7 14.5L6 19h3M5 11.2l-1.3-3.3"/><circle cx="14.6" cy="9" r="1.1"/></svg></div>
+      <div class="lg-deco d3"><svg viewBox="0 0 24 24"><path d="M12 18.5h.01M8.5 15a5 5 0 017 0M5.5 11.8a9 9 0 0113 0M2.8 8.6a13 13 0 0118.4 0"/></svg></div>
+      <div class="lg-deco d4"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3M12 15v3M10.5 16.5L12 15l1.5 1.5"/></svg></div>
+      <div class="lg-deco d5"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 00-7 7v2M19 12v-2a7 7 0 00-3-5.7M8 21c0-3 0-5 .8-7M12 21c.6-2 .8-4 .8-6a3 3 0 00-6 0M16 21c.5-2 .7-4 .8-6M12 8a3 3 0 013 3c0 1.5 0 3-.4 4.5M9 11a3 3 0 012-2.8"/></svg></div>
+
+      <div class="lg-tarjeta">
+        <div class="lg-candado"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></div>
+        <h1>Bienvenido</h1>
+        <p class="lg-sub">Inicie sesión para continuar</p>
+        <div class="lg-campo">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-user"/></svg>
+          <input id="email" type="text" placeholder="Usuario" autocomplete="username" aria-label="Usuario o correo">
+        </div>
+        <div class="lg-campo">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+          <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña">
+          <button type="button" class="lg-ojo" id="btnOjo" aria-label="Mostrar u ocultar contraseña"><svg viewBox="0 0 24 24"><use href="#i-ojo-off" id="ojoUse"/></svg></button>
+        </div>
+        <p id="loginErr"></p>
+        <button class="p" id="btnLogin"><svg viewBox="0 0 24 24"><path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5M10 8l4 4-4 4M14 12H3"/></svg>Entrar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <aside id="side">
+    <div class="brand"><svg class="logo"><use href="#logo"/></svg><div>Seguridad<br>Nacional</div></div>
+    <nav id="menu">
+      <a data-v="inicio"><svg class="i"><use href="#i-home"/></svg>Inicio</a>
+      <a data-v="equipos"><svg class="i"><use href="#i-phone"/></svg>Equipos</a>
+      <a data-v="mapa"><svg class="i"><use href="#i-pin"/></svg>Mapa</a>
+      <a data-v="apps"><svg class="i"><use href="#i-apps"/></svg>Aplicaciones</a>
+      <a data-v="control"><svg class="i"><use href="#i-tune"/></svg>Control</a>
+      <a data-v="consumo"><svg class="i"><use href="#i-data"/></svg>Consumo</a>
+      <a data-v="alertas"><svg class="i"><use href="#i-warn"/></svg>Alertas<span class="cnt" id="cntAlertas" hidden></span></a>
+      <a data-v="usuarios"><svg class="i"><use href="#i-users"/></svg>Usuarios</a>
+      <a data-v="registrar"><svg class="i"><use href="#i-add"/></svg>Registrar equipo</a>
+      <a data-v="actas"><svg class="i"><use href="#i-doc"/></svg>Actas<span class="cnt" id="cntActas" hidden></span></a>
+      <a data-v="informes"><svg class="i"><use href="#i-doc"/></svg>Informes</a>
+      <a data-v="correo"><svg class="i"><use href="#i-doc"/></svg>Correo</a>
+    </nav>
+    <button id="btnSalir"><svg class="i"><use href="#i-out"/></svg>Cerrar sesión</button>
+  </aside>
+
+  <div id="main">
+    <header class="top">
+      <div><h1 id="titulo"></h1><div class="crumb" id="crumb"></div></div>
+      <div class="der">
+        <button class="s campana" id="campana" title="Alertas activas">🔔 <b id="campanaN">0</b></button><button class="s" id="btnSonido" title="Sonido de las alertas">🔊</button>
+        <div class="llave"><input id="maestra" type="password" placeholder="Pega la clave maestra (una sola vez)" style="width:250px" autocomplete="off"><span id="llaveOk" class="llaveok" hidden>✓ Clave guardada en este equipo</span><button class="s" id="btnOlvidar" hidden>Olvidar</button></div>
+        <div class="user"><div class="av" id="avatar">A</div><div><span id="userNombre">Administrador</span><small id="correo"></small></div></div>
+      </div>
+    </header>
+
+    <!-- Inicio -->
+    <section class="vista" id="v-inicio">
+      <div class="ini-filtros">
+        <svg class="ini-ic" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V20l-4-2v-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <b>Ver por:</b>
+        <select id="iDim"><option value="todas">Todas</option><option value="marca">Marca</option><option value="proyecto">Proyecto</option><option value="agencia">Agencia</option></select>
+        <span class="ini-esp"></span>
+        <select id="iRango"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select>
+        <button class="p" id="iActualizar">&#x21bb; Actualizar</button>
+      </div>
+
+      <div class="ini-kpis">
+        <div class="card ini-kpi azul"><div class="ini-kic"><svg viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 21a1 1 0 110-2 1 1 0 010 2zm5-4H7V4h10z"/></svg></div><div><b id="kEq">0</b><span>Equipos registrados</span></div><div class="ini-var" id="vEq"></div><svg class="ini-spark" id="spEq" viewBox="0 0 160 40" preserveAspectRatio="none"></svg></div>
+        <div class="card ini-kpi morado"><div class="ini-kic"><svg viewBox="0 0 24 24"><path d="M21.4 11.6l-9-9A2 2 0 0010 2H4a2 2 0 00-2 2v6a2 2 0 00.6 1.4l9 9a2 2 0 002.8 0l6-6a2 2 0 000-2.8zM6.5 8A1.5 1.5 0 118 6.5 1.5 1.5 0 016.5 8z"/></svg></div><div><b id="kMa">0</b><span>Marcas activas</span></div><div class="ini-var" id="vMa"></div><svg class="ini-spark" id="spMa" viewBox="0 0 160 40" preserveAspectRatio="none"></svg></div>
+        <div class="card ini-kpi verde"><div class="ini-kic"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8z"/></svg></div><div><b id="kPr">0</b><span>Proyectos activos</span></div><div class="ini-var" id="vPr"></div><svg class="ini-spark" id="spPr" viewBox="0 0 160 40" preserveAspectRatio="none"></svg></div>
+        <div class="card ini-kpi naranja"><div class="ini-kic"><svg viewBox="0 0 24 24"><path d="M3 21V9l5-3v15zm7 0V3l11 4v14zm3-12v2h2V9zm4 0v2h2V9zm-4 4v2h2v-2zm4 0v2h2v-2z"/></svg></div><div><b id="kAg">0</b><span>Agencias registradas</span></div><div class="ini-var" id="vAg"></div><svg class="ini-spark" id="spAg" viewBox="0 0 160 40" preserveAspectRatio="none"></svg></div>
+      </div>
+
+      <div class="ini-grid">
+        <div class="ini-izq">
+          <div class="card" id="cardTorta">
+            <div class="ini-tit"><h3 id="iGrupoTit">Equipos por Marca · Proyecto · Agencia</h3><button class="s" id="iDetalle">Ver detalle &rarr;</button></div>
+            <div id="tGrupo"></div>
+          </div>
+          <div class="card ini-sistema"><svg class="ini-escudo" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#16a34a"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div style="flex:1"><b id="sisTit">Sistema en operación</b><br><span class="mut" id="sisTxt"></span></div>
+            <span class="ini-sisest"><i id="sisPunto"></i><span id="sisEst">En línea</span></span></div>
+        </div>
+        <div class="ini-der">
+          <div class="card"><div class="ini-tit"><h3>&#x26A1; Estado General</h3></div>
+            <div class="ini-estado"><div id="eAnillo"></div><ul id="eLeyenda"></ul></div></div>
+          <div class="card"><div class="ini-tit"><h3>&#x1F552; Actividad Reciente</h3><a class="ini-link" id="iTodas">Ver todas &rarr;</a></div>
+            <div id="actividad"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Equipos -->
+    <section class="vista" id="v-equipos" hidden>
+      <div class="card">
+        <div class="barra">
+          <input id="busca" placeholder="Buscar por puesto, IMEI o línea...">
+          <select id="fEstado"><option value="">Todos los estados</option><option value="ok">En línea</option><option value="mal">Sin reportar</option><option value="pend">Pendiente</option></select>
+          <button class="p" id="btnNuevo">+ Registrar equipo</button>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Puesto</th><th>Línea telefónica</th><th>IMEI</th><th>Estado</th><th>Protección</th><th>Ajustes</th><th>Batería</th><th>Plan y renovación</th><th>Último reporte</th><th>Acciones</th></tr></thead>
+          <tbody id="filasEquipos"></tbody>
+        </table></div>
+        <p class="mut" id="vacioEquipos" hidden>No hay equipos que coincidan.</p>
+        <div class="pag"><span id="pInfo"></span><span><button class="s" id="pPrev">‹ Anterior</button> <button class="s" id="pNext">Siguiente ›</button></span></div>
+      </div>
+    </section>
+
+    <!-- Mapa -->
+    <section class="vista" id="v-mapa" hidden>
+      <div class="mapa-lay">
+        <div class="card"><div id="mapaGrande"></div></div>
+        <div class="card">
+          <h3>Filtros</h3>
+          <select id="fMapa"><option value="">Todos los estados</option><option value="ok">En línea</option><option value="mal">Sin reportar</option><option value="pend">Pendiente</option></select>
+          <div class="leyenda" style="margin-top:12px">
+            <div><span class="pin ok"></span>En línea</div><div><span class="pin mal"></span>Sin reportar</div><div><span class="pin pend"></span>Pendiente</div>
+          </div>
+          <div class="sel" id="selMapa"><span class="mut">Toca un marcador para ver el equipo.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aplicaciones -->
+    <section class="vista" id="v-apps" hidden>
+      <div class="card">
+        <div class="barra"><select id="appsEquipo" style="flex:1;min-width:220px"></select><input id="appsBuscar" placeholder="Buscar aplicación..."></div>
+        <div class="tabs" id="appsTabs">
+          <button data-t="bloq" class="on">Aplicaciones bloqueadas</button><button data-t="perm">Aplicaciones permitidas</button><button data-t="todas">Todas</button>
+        </div>
+        <p class="mut" id="appsInfo"></p>
+        <div class="scroll"><table>
+          <thead><tr><th>Aplicación</th><th>Paquete</th><th>Estado</th><th>Bloqueo</th></tr></thead>
+          <tbody id="filasApps"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Control del equipo -->
+    <section class="vista" id="v-control" hidden>
+      <div class="card" style="margin-bottom:14px"><select id="ctrlEquipo"></select></div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Desbloqueo total</h3>
+        <p id="desbTxt" style="margin-top:0"></p>
+        <div class="acc" id="desbBox" style="flex-wrap:wrap">
+          <button class="s" data-d="15">Desbloquear 15 min</button><button class="s" data-d="60">Desbloquear 1 hora</button>
+          <button class="s" data-d="480">Desbloquear 8 horas</button><button class="s" data-d="525600">Hasta que yo lo restaure</button>
+          <button class="p" data-d="0">Restaurar protección</button>
+        </div>
+        <p class="mut" style="margin-bottom:0">Libera las apps, los Ajustes y las restricciones del celular. Por seguridad siguen bloqueados desinstalar la app, formatear y apagar la ubicación.</p>
+      </div>
+      <div class="card">
+        <h3>Permisos del celular</h3>
+        <p class="mut" style="margin-top:0">Activa lo que el vigilante PUEDE usar. Se aplica en segundos si el celular tiene internet.</p>
+        <div class="permg" id="permGrid"></div>
+        <p class="mut" style="margin-bottom:0">Android no permite apagar los datos móviles ni limitarlos por aplicación desde una app de administración. Aquí se controla el roaming, el cambio de redes y el hotspot; el gasto se vigila en la sección Consumo.</p>
+      </div>
+    </section>
+
+    <!-- Actas -->
+    <section class="vista" id="v-actas" hidden>
+      <div class="card" style="margin-bottom:14px" id="cardSoporte" hidden>
+        <label style="margin-top:0">Correo del área de soporte (recibe las actas)</label>
+        <div class="barra" style="margin:0"><input id="correoSoporte" type="email" placeholder="soporte@empresa.com"><button class="p" id="btnGuardarSoporte">Guardar</button></div>
+      </div>
+      <div class="card">
+        <p class="mut" style="margin-top:0">Cada acta generada queda aquí. Soporte la revisa, la confirma y vincula el equipo con el QR; después el administrador lo bloquea y lo controla.</p>
+        <div class="barra" style="margin-bottom:8px">
+          <button class="s" id="btnPdfSel">Descargar</button>
+          <button class="p" id="btnMailSel">Correo en Outlook con las seleccionadas</button>
+          <button class="s" id="btnDelSel" style="color:var(--mal)">Eliminar seleccionadas</button>
+          <span class="mut" id="selCont" style="align-self:center"></span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th><input type="checkbox" id="selTodas" style="width:auto" title="Seleccionar todas"></th><th>Fecha</th><th>Puesto</th><th>Equipo</th><th>IMEI</th><th>Línea</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="filasActas"></tbody>
+        </table></div>
+        <p class="mut" id="vacioActas" hidden>Aún no hay actas.</p>
+      </div>
+    </section>
+
+    <!-- Informes -->
+    <section class="vista" id="v-informes" hidden>
+      <div class="card">
+        <div class="barra">
+          <select id="fProyecto"></select><select id="fMarca"></select><select id="fAgencia"></select>
+          <select id="fInfEstado"><option value="">Todos los estados</option><option value="ok">En línea</option><option value="mal">Sin reportar</option><option value="pend">Pendiente</option></select>
+          <button class="s" id="btnCsv">Descargar Excel (CSV)</button>
+        </div>
+        <p class="mut" id="infResumen" style="margin:4px 0 10px"></p>
+        <div class="scroll"><table>
+          <thead><tr><th>Puesto</th><th>Proyecto</th><th>Marca</th><th>Agencia</th><th>Línea</th><th>Plan y renovación</th><th>Estado</th><th>Batería</th><th>Último reporte</th></tr></thead>
+          <tbody id="filasInformes"></tbody>
+        </table></div>
+        <p class="mut" id="vacioInformes" hidden>No hay equipos con esos filtros.</p>
+      </div>
+    </section>
+
+    <!-- Correo -->
+    <section class="vista" id="v-correo" hidden>
+      <div class="card">
+        <p class="mut" style="margin:0 0 10px">Cada vez que se registra un equipo con tipo «Puesto nuevo» se genera aquí el correo y la contraseña del puesto. Crea la cuenta en Gmail con estos datos y marca la casilla «Cuenta creada».</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Puesto</th><th>Correo</th><th>Contraseña</th><th>Cuenta creada</th><th>Fecha</th><th></th></tr></thead>
+          <tbody id="filasCorreo"></tbody>
+        </table></div>
+        <p class="mut" id="vacioCorreo" hidden>Aún no hay correos. Se crean al registrar un puesto nuevo.</p>
+      </div>
+    </section>
+
+    <!-- Usuarios -->
+    <section class="vista" id="v-usuarios" hidden>
+      <div class="card">
+        <div class="barra"><span class="mut" style="flex:1;align-self:center">Quién entra al panel y qué puede hacer. Los permisos de modificar se hacen cumplir también en la base de datos.</span><button class="p" id="btnNuevoUsuario">+ Crear usuario</button></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Cargo</th><th>Estado</th><th>Permisos</th><th>Acciones</th></tr></thead>
+          <tbody id="filasUsuarios"></tbody>
+        </table></div>
+        <p class="mut" style="margin-bottom:0">Eliminar a un usuario le quita el acceso al panel. Su cuenta de Firebase queda registrada y se puede borrar en la consola (Authentication).</p>
+      </div>
+    </section>
+
+    <!-- Consumo -->
+    <section class="vista" id="v-consumo" hidden>
+      <div class="stats">
+        <div class="card stat"><div class="ic"><svg class="i"><use href="#i-data"/></svg></div><div><span>Datos móviles hoy (todos los equipos)</span><b id="cTotal">0</b></div></div>
+        <div class="card stat r"><div class="ic"><svg class="i"><use href="#i-warn"/></svg></div><div><span>Equipos con apps bloqueadas consumiendo</span><b id="cAlertas">0</b></div></div>
+      </div>
+      <div class="card">
+        <p class="mut" style="margin-top:0">Consumo de datos de cada celular, medido por el propio equipo cada 10 minutos. Una app bloqueada no debería gastar datos: si lo hace, se genera una alerta.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Puesto</th><th>Datos móviles hoy</th><th>Datos móviles del mes</th><th>Wi-Fi hoy</th><th>Apps bloqueadas</th><th>Medido</th><th></th></tr></thead>
+          <tbody id="filasConsumo"></tbody>
+        </table></div>
+        <p class="mut" id="vacioConsumo" hidden>Aún no hay equipos registrados.</p>
+      </div>
+    </section>
+
+    <!-- Alertas -->
+    <section class="vista" id="v-alertas" hidden>
+      <div class="banner">
+        <svg class="logo"><use href="#logo"/></svg>
+        <div><h2>Sistema en operación</h2><div id="banTxt"></div><span class="pill" id="banPill"></span></div>
+      </div>
+      <div class="stats">
+        <div class="card stat"><div class="ic"><svg class="i"><use href="#i-phone"/></svg></div><div><span>Total equipos</span><b id="sTotal">0</b></div></div>
+        <div class="card stat g"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><span>En línea</span><b id="sOk">0</b><span id="sOkP"></span></div></div>
+        <div class="card stat r"><div class="ic"><svg class="i"><use href="#i-x"/></svg></div><div><span>Sin reportar</span><b id="sMal">0</b><span id="sMalP"></span></div></div>
+        <div class="card stat a"><div class="ic"><svg class="i"><use href="#i-warn"/></svg></div><div><span>Pendientes</span><b id="sPend">0</b><span>sin primer reporte</span></div></div>
+      </div>
+      <div class="stats">
+        <div class="card stat g"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><span>Protección completa</span><b id="sProt">0</b></div></div>
+        <div class="card stat r"><div class="ic"><svg class="i"><use href="#i-warn"/></svg></div><div><span>Bloqueo con fallas</span><b id="sFal">0</b></div></div>
+        <div class="card stat a"><div class="ic"><svg class="i"><use href="#i-warn"/></svg></div><div><span>Batería baja (&lt;20%)</span><b id="sBat">0</b></div></div>
+        <div class="card stat a"><div class="ic"><svg class="i"><use href="#i-doc"/></svg></div><div><span>Planes por renovar (7 días)</span><b id="sRen">0</b></div></div>
+      </div>
+      <div class="card">
+        <p class="mut" style="margin-top:0">Equipos que no están reportando con normalidad.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Puesto</th><th>Línea</th><th>IMEI</th><th>Motivo</th><th>Última ubicación</th><th>Acciones</th></tr></thead>
+          <tbody id="filasAlertas"></tbody>
+        </table></div>
+        <p class="mut" id="vacioAlertas" hidden>Sin alertas: todos los equipos están reportando.</p>
+      </div>
+    </section>
+
+    <!-- Registrar -->
+    <section class="vista" id="v-registrar" hidden>
+      <div class="reg">
+        <div class="card">
+          <h3 style="font-size:20px;margin-bottom:2px">Registrar equipo y generar acta</h3>
+          <div class="mut">Completa los datos de la entrega. Al guardar se descarga el acta en PDF.</div>
+          <form id="formActa" autocomplete="off">
+            <div class="grid2">
+              <div><label>Fecha de entrega a TIC *</label><input id="aFechaTic" type="date" required></div>
+              <div><label>Equipo entregado (marca y modelo) *</label><input id="aEquipo" placeholder="TCL" required></div>
+              <div><label>Estado del equipo *</label><select id="aEstado"><option value="nuevo">Nuevo</option><option value="usado">Usado</option></select></div>
+              <div><label>Tipo *</label><select id="aTipo"><option value="puesto_nuevo">Puesto nuevo</option><option value="reposicion">Reposición de equipo</option></select></div>
+              <div><label>SIM *</label><select id="aSim"><option value="si">Sí</option><option value="no">No</option></select></div>
+              <div><label>IMEI 1 (15 dígitos) *</label><input id="aImei1" inputmode="numeric" maxlength="15" required></div>
+              <div><label>IMEI 2 (si tiene doble SIM)</label><input id="aImei2" inputmode="numeric" maxlength="15"></div>
+              <div><label>Número de línea *</label><input id="aLinea" inputmode="tel" required></div>
+              <div><label>Plan asignado</label><input id="aPlan" placeholder="23965 / 12GB"></div>
+              <div><label>Día de renovación del plan (1-31)</label><input id="aRenov" type="number" min="1" max="31" placeholder="Ej. 15"></div>
+              <div><label>Proyecto</label><input id="aProyecto" list="dlProyectos" placeholder="Ej. Ara Eje Cafetero"></div>
+              <div><label>Marca</label><input id="aMarca" list="dlMarcas" placeholder="Ej. Ara"></div>
+              <div><label>Agencia</label><input id="aAgencia" list="dlAgencias" placeholder="Ej. Pereira Centro"></div>
+              <datalist id="dlProyectos"></datalist><datalist id="dlMarcas"></datalist><datalist id="dlAgencias"></datalist>
+              <div><label>Responsable (opcional)</label><input id="aResp"></div>
+              <div><label>Cédula (opcional)</label><input id="aCedula" inputmode="numeric"></div>
+              <div><label>Puesto asignado *</label><input id="aPuesto" placeholder="TIENDA ARA CITY U - BOGOTÁ" required></div>
+              <div><label>Accesorios entregados</label><input id="aAcc"></div>
+            </div>
+            <p id="regErr" style="color:var(--mal);min-height:18px;margin:8px 0"></p>
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+              <button type="button" class="s" id="btnLimpiar">Limpiar</button>
+              <button class="p" type="submit">✓ Generar acta y registrar</button>
+            </div>
+          </form>
+        </div>
+        <div class="card info">
+          <h3>Cómo sigue</h3>
+          <ul>
+            <li>Se genera el acta en PDF y se descarga en este computador.</li>
+            <li>Soporte recibe el aviso aquí, en el panel.</li>
+            <li>Soporte confirma el acta y vincula el equipo con un QR.</li>
+            <li>El administrador lo bloquea y lo controla desde el panel.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlgCodigo">
+  <h3 id="dlgTitulo" style="margin-top:0"></h3>
+  <div class="big" id="dlgCod"></div>
+  <p class="mut" id="dlgInfo"></p>
+  <button class="s" data-cerrar>Cerrar</button>
+</dialog>
+
+<dialog id="dlgEnrol">
+  <h3 id="dlgEnrolTitulo" style="margin-top:0">Equipo registrado</h3>
+  <p class="mut">Escanéalo con la app del celular: no lo fotografíes ni lo compartas.</p>
+  <div style="display:flex;justify-content:center;margin:12px 0"><div id="qr" style="background:#fff;padding:12px;border-radius:8px;display:inline-block"></div></div>
+  <details class="mut"><summary>Ver datos en texto</summary><pre id="enrolDatos"></pre></details>
+  <br><button class="s" data-cerrar>Cerrar</button>
+</dialog>
+
+<div id="toasts"></div>
+<dialog id="dlgActaOk" style="max-width:470px">
+  <h3 style="margin-top:0">Acta generada</h3>
+  <p id="actaOkTxt"></p>
+  <p class="mut">Cuando termines de registrar los equipos, envía UN solo correo con todas las actas de la tanda: abre el mensaje y adjunta el PDF único que se descarga.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" id="actaDesc">Descargar las de esta tanda</button><button class="s" id="actaMail">Correo en Outlook con todas las de esta tanda</button><button class="s" id="actaFin">Terminar tanda</button><button class="p" data-cerrar>Registrar otro equipo</button></div>
+</dialog>
+<dialog id="dlgDatos" style="max-width:480px;width:92vw">
+  <h3 id="datosTit" style="margin-top:0">Datos del equipo</h3>
+  <label>Proyecto</label><input id="dProyecto" list="dlProyectos">
+  <label>Marca</label><input id="dMarca" list="dlMarcas">
+  <label>Agencia</label><input id="dAgencia" list="dlAgencias">
+  <label>Plan asignado</label><input id="dPlan" placeholder="23965 / 12GB">
+  <label>Día de renovación del plan (1-31)</label><input id="dRenov" type="number" min="1" max="31">
+  <p class="err" id="datosErr"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="s" data-cerrar>Cancelar</button><button class="p" id="datosOk">Guardar</button></div>
+</dialog>
+
+<dialog id="dlgUsuario" style="max-width:580px;width:94vw">
+  <h3 id="uTitulo" style="margin-top:0"></h3>
+  <div class="grid2">
+    <div><label>Nombre completo</label><input id="uNombre"></div>
+    <div><label>Usuario (con el que ingresa)</label><input id="uUsuario" autocomplete="off"></div>
+    <div><label>Correo corporativo</label><input id="uCorreo" type="email"></div>
+    <div id="uClaveBox"><label>Contraseña inicial (mín. 6)</label><input id="uClave" type="text" autocomplete="off"></div>
+    <div><label>Cargo en la empresa</label><input id="uCargo" placeholder="Ej.: Asistente administrativa"></div>
+    <div><label>Plantilla de permisos (opcional)</label><select id="uRol"></select></div>
+  </div>
+  <label>Permisos</label>
+  <div id="uPermisos" style="max-height:270px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:6px 10px"></div>
+  <p id="uErr" style="color:var(--mal);min-height:18px;margin:8px 0"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="s" id="uCancelar">Cancelar</button><button class="p" id="uGuardar">Guardar</button></div>
+</dialog>
+<dialog id="dlgConsumo" style="max-width:540px;width:92vw">
+  <h3 id="consTitulo" style="margin-top:0"></h3>
+  <p class="mut" id="consResumen"></p>
+  <div class="scroll" style="max-height:340px;overflow:auto"><table>
+    <thead><tr><th>Aplicación</th><th>Datos móviles hoy</th><th>Estado</th></tr></thead>
+    <tbody id="consApps"></tbody>
+  </table></div>
+  <br><button class="s" data-cerrar>Cerrar</button>
+</dialog>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

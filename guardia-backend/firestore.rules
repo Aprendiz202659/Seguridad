@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Quién es quién ----------
+    function perfil() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+    function esAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        perfil().get('activo', true) == true;
+    }
+    // El administrador original (sin campo «rol») y los que tengan rol superadmin lo pueden todo.
+    function esSuper() {
+      return esAdmin() && (!('rol' in perfil()) || perfil().rol == 'superadmin');
+    }
+    function tiene(p) {
+      return esSuper() || (esAdmin() && perfil().get('permisos', {}).get(p, false) == true);
+    }
+
+    // El celular es «dueño» del documento si su uid coincide con el guardado en él
+    function esEquipo(imei) {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/dispositivos/$(imei)).data.uid == request.auth.uid;
+    }
+
+    // Campos del equipo que cada administrador puede modificar según sus permisos
+    function camposAdmin() {
+      return (tiene('editarApps') ? ['appsBloqueadas'] : [])
+        .concat(tiene('ajustes') ? ['ajustesHasta'] : [])
+        .concat(tiene('desbloqueoTotal') ? ['desbloqueoHasta'] : [])
+        .concat(tiene('permisosCelular') ? ['permisos'] : [])
+        .concat(tiene('registrarEquipos') || tiene('confirmarActas') ? ['proyecto', 'marcaCliente', 'agencia', 'plan', 'diaRenovacion'] : []);
+    }
+
+    // ---------- Usuarios del panel ----------
+    // Un documento sin «rol» o con rol superadmin es un superadministrador.
+    function esDocSuper(d) {
+      return !('rol' in d) || d.rol == 'superadmin';
+    }
+    // Quien gestiona usuarios (sin ser superadmin) NO puede crear ni tocar superadministradores,
+    // ni darle a nadie el permiso de gestionar usuarios, ni editarse a sí mismo.
+    function gestorPuedeCrear(d) {
+      return tiene('gestionarUsuarios') && !esDocSuper(d) && d.get('permisos', {}).get('gestionarUsuarios', false) != true;
+    }
+    match /admins/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || tiene('gestionarUsuarios'));
+      allow create: if esSuper() || gestorPuedeCrear(request.resource.data);
+      allow update: if esSuper() ||
+        (gestorPuedeCrear(request.resource.data) && !esDocSuper(resource.data) && request.auth.uid != uid);
+      allow delete: if esSuper() ||
+        (tiene('gestionarUsuarios') && !esDocSuper(resource.data) && request.auth.uid != uid);
+    }
+
+    // Para entrar con nombre de usuario: solo se puede consultar un usuario concreto (no listar)
+    match /usuarios/{u} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if tiene('gestionarUsuarios');
+      allow update, delete: if esSuper() ||
+        (tiene('gestionarUsuarios') && !esDocSuper(get(/databases/$(database)/documents/admins/$(resource.data.uid)).data));
+    }
+
+    // Actas de entrega: las genera quien registra y las confirma soporte
+    match /actas/{id} {
+      allow read: if tiene('registrarEquipos') || tiene('confirmarActas');
+      allow create: if tiene('registrarEquipos');
+      allow update: if tiene('confirmarActas');
+      allow delete: if tiene('confirmarActas') || tiene('registrarEquipos') || esSuper();
+    }
+
+    // Correos de los puestos nuevos (guardan contraseñas: solo quien registra equipos y el superadmin)
+    match /correos/{id} {
+      allow read, create, update, delete: if tiene('registrarEquipos') || esSuper();
+    }
+
+    // ---------- Equipos ----------
+    match /dispositivos/{imei} {
+      allow read: if esAdmin() ||
+        (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create, delete: if tiene('registrarEquipos') || tiene('confirmarActas');
+
+      allow update: if
+        (esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(camposAdmin())) ||
+        (request.auth != null &&
+         resource.data.uid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['ubicacion', 'bateria', 'ultimoReporte', 'appsBloqueadas', 'proteccion', 'consumo', 'bloqueo', 'version']));
+
+      match /apps/{id} {
+        allow read: if esAdmin();
+        allow write: if esEquipo(imei);
+      }
+      match /uso/{fecha} {
+        allow read: if esAdmin();
+        allow write: if esEquipo(imei) && request.resource.data.size() <= 30;
+      }
+      match /ubicaciones/{id} {
+        allow read: if esAdmin();
+        allow create: if esEquipo(imei) && request.resource.data.size() <= 10;
+      }
+    }
+
+    match /config/{doc} {
+      allow read: if esAdmin() || (doc == 'app' && request.auth != null);
+      allow write: if esSuper();
+    }
+
+    // El panel no usa esta colección: se cierra.
+    match /alertas/{id} {
+      allow read, write: if esSuper();
+    }
+
+    // Todo lo demás, cerrado.
+    match /{otro=**} {
+      allow read, write: if false;
+    }
+  }
+}

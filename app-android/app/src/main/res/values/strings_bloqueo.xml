@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bloqueo_descripcion">Bloquea las aplicaciones que el administrador de la empresa restringió en este equipo.</string>
+</resources>

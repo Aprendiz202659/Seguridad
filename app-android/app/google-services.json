@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "370008205193",
+    "project_id": "seguridad-c1729",
+    "storage_bucket": "seguridad-c1729.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370008205193:android:692c2093a3bbe74d44e358",
+        "android_client_info": {
+          "package_name": "com.seguridadnacional.seguridad"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOB-Qn9mIe9sW_2JStdevluwGeSTM39u4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

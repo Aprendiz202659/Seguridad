@@ -1,0 +1,34 @@
+# ===== SECRETOS: NUNCA subir =====
+llaves
+llaves.*
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+serviceAccount*.json
+local.properties
+keystore.properties
+
+# ===== Se genera solo =====
+node_modules/
+.gradle/
+build/
+**/build/
+.idea/
+*.iml
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.cache
+.DS_Store
+Thumbs.db
+
+# ===== APK y mapas de ofuscación (se publican por el panel, no por GitHub) =====
+*.apk
+*.aab
+mapping.txt
+output-metadata.json

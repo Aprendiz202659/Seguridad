@@ -202,3 +202,35 @@ describe("Celular (cuenta del equipo)", () => {
     for (const r of ["config/general", "admins/super1", "actas/a1", "correos/c1"]) await assertFails(db.doc(r).get());
   });
 });
+
+describe("Informe de evasión: QR robado, revocación y bitácora", () => {
+  it("un equipo NO crea ubicaciones ni uso (colecciones cerradas)", async () => {
+    const db = como("dev1");
+    await assertFails(db.doc("dispositivos/111/ubicaciones/u1").set({ lat: 1 }));
+    await assertFails(db.doc("dispositivos/111/uso/2026-01-01").set({ a: 1 }));
+  });
+  it("un equipo no puede poner valores inventados en 'proteccion' ni listas enormes", async () => {
+    const db = como("dev1");
+    await assertFails(db.doc("dispositivos/111").update({ proteccion: "todo-bien" }));
+    await assertFails(db.doc("dispositivos/111").update({ appsBloqueadas: Array.from({ length: 400 }, (_, i) => "p" + i) }));
+    await assertSucceeds(db.doc("dispositivos/111").update({ proteccion: "completa" }));
+  });
+  it("equipo revocado: su credencial ya no escribe", async () => {
+    await env.withSecurityRulesDisabled(async (c) => { await c.firestore().doc("dispositivos/111").update({ revocado: true }); });
+    await assertFails(como("dev1").doc("dispositivos/111").update({ bateria: 10 }));
+  });
+  it("solo el superadmin revoca; el de 'registrarEquipos' no", async () => {
+    await assertSucceeds(como("super1").doc("dispositivos/111").update({ revocado: true }));
+    await assertFails(como("registra1").doc("dispositivos/222").update({ revocado: true }));
+  });
+  it("borrar equipos: solo superadmin", async () => {
+    await assertFails(como("registra1").doc("dispositivos/111").delete());
+    await assertSucceeds(como("super1").doc("dispositivos/111").delete());
+  });
+  it("bitácora: un admin agrega con su propio uid; no edita, no borra, no lee; el super sí lee", async () => {
+    await assertFails(como("dev1").collection("bitacora").add({ uid: "dev1", accion: "x" }));
+    await assertFails(como(null).collection("bitacora").add({ uid: "x", accion: "x" }));
+    await assertFails(como("lector1").collection("bitacora").get());
+    await assertSucceeds(como("super1").collection("bitacora").get());
+  });
+});

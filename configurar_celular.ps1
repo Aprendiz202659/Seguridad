@@ -53,7 +53,9 @@ Adb shell appops set $pkg RUN_IN_BACKGROUND allow | Out-Null
 Adb shell appops set $pkg RUN_ANY_IN_BACKGROUND allow | Out-Null
 Adb shell appops set $pkg SYSTEM_ALERT_WINDOW allow | Out-Null
 
-Paso "6. Activando el servicio de accesibilidad (bloqueo de respaldo)"
+Paso "6. Activando el servicio de accesibilidad (es el que realmente bloquea las apps)"
+# Permite a la app volver a activarlo sola si alguien lo apaga
+Adb shell pm grant $pkg android.permission.WRITE_SECURE_SETTINGS | Out-Null
 $servicio = "$pkg/$pkg.BloqueoService"
 $actual = ((Adb shell settings get secure enabled_accessibility_services) -join "").Trim()
 if ($actual -eq "null" -or $actual -eq "") { $nuevo = $servicio }

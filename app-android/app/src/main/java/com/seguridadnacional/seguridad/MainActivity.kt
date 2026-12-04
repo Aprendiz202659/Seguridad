@@ -210,7 +210,7 @@ class MainActivity : Activity() {
                 14f, Color.parseColor("#C9DAF5")),
             marco, bloque(botonEscanear)
         )
-        if (PolicyManager.MODO_PRUEBAS) {   // solo para pruebas, p. ej. en el emulador sin cámara
+        if (PolicyManager(this).MODO_PRUEBAS) {   // solo para pruebas, p. ej. en el emulador sin cámara
             vistas += bloque(boton("Pegar datos manualmente (solo pruebas)", Colores.GRIS) { pegarDatos(botonEscanear) })
         }
         vistas += bloque(consejo); vistas += bloque(seguro)
@@ -369,8 +369,8 @@ class MainActivity : Activity() {
     }
 
     private fun activarRespaldo() {
-        AlertDialog.Builder(this).setTitle("Bloqueo de respaldo")
-            .setMessage("Este equipo no puede ser Device Owner, así que se usará el servicio de accesibilidad.\n\n" +
+        AlertDialog.Builder(this).setTitle("Activar el bloqueo")
+            .setMessage("El bloqueo de aplicaciones lo hace el servicio de accesibilidad y está APAGADO: sin él nada se bloquea.\n\n" +
                 "1. Pulsa «Abrir ajustes».\n2. Busca «Seguridad – Bloqueo de aplicaciones» y actívalo.\n\n" +
                 "Si Android dice que el ajuste está restringido: Ajustes → Apps → Seguridad → ⋮ → «Permitir ajustes restringidos».")
             .setPositiveButton("Abrir ajustes") { _, _ -> startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
@@ -606,7 +606,7 @@ class MainActivity : Activity() {
             }
         )
         val desactivar = botonContorno("Desactivar protección", Colores.ROJO, R.drawable.ic_block) {
-            requiereAdmin {
+            pedirCodigoDesactivar {
                 AlertDialog.Builder(this).setTitle("¿Desactivar la protección?")
                     .setMessage("El equipo dejará de estar controlado y las aplicaciones se liberarán.")
                     .setPositiveButton("Desactivar") { _, _ ->
@@ -778,6 +778,23 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar") { _, _ -> alCancelar() }
             .setOnCancelListener { alCancelar() }
             .show()
+    }
+
+    /** Siempre pide el código de DESACTIVACIÓN (distinto al de abrir apps); nunca usa la sesión ni la gracia. */
+    private fun pedirCodigoDesactivar(alExito: () -> Unit) {
+        val campo = EditText(this).apply { hint = "Código de desactivación"; inputType = InputType.TYPE_CLASS_NUMBER }
+        AlertDialog.Builder(this).setTitle("Código de desactivación")
+            .setMessage("Es distinto al código que se usa para abrir aplicaciones. Solo lo da el administrador.")
+            .setView(campo)
+            .setPositiveButton("Continuar") { _, _ ->
+                val clave = Storage.claveEquipo(this) ?: return@setPositiveButton
+                when (UnlockCode.validarDesactivar(this, clave, campo.text.toString().trim())) {
+                    UnlockCode.Resultado.CORRECTO -> alExito()
+                    UnlockCode.Resultado.INCORRECTO -> Toast.makeText(this, "Código incorrecto", Toast.LENGTH_SHORT).show()
+                    UnlockCode.Resultado.BLOQUEADO -> Toast.makeText(this, "Demasiados intentos. Espera 15 minutos.", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Cancelar", null).show()
     }
 
     // ============================================================ Servicio de ubicación

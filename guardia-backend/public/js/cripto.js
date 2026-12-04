@@ -1,6 +1,7 @@
 /* Criptografía (misma lógica que UnlockCode.kt) */
 import { PASO_SEGUNDOS } from "./config.js";
 import { $ } from "./util.js";
+import { registrar } from "./bitacora.js";
 
 /* ---------- Criptografía: misma lógica que UnlockCode.kt ---------- */
 export const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -34,13 +35,17 @@ export async function codigoDe(claveBytes, contador) {
   return String(n % 1000000).padStart(6, "0");
 }
 
-export async function mostrarCodigo(imei) {
+/** tipo "abrir" = código para abrir apps; "desactivar" = código de DESACTIVACIÓN (clave derivada aparte, solo la hora actual). */
+export async function mostrarCodigo(imei, tipo = "abrir") {
   try {
-    const clave = await claveEquipo(imei);
+    let clave = await claveEquipo(imei);
+    if (tipo === "desactivar") clave = await hmac(clave, new TextEncoder().encode("release-v1"));
     const ahora = Math.floor(Date.now() / 1000), cont = Math.floor(ahora / PASO_SEGUNDOS);
-    $("dlgTitulo").textContent = "Código de desbloqueo";
+    $("dlgTitulo").textContent = tipo === "desactivar" ? "Código de DESACTIVACIÓN" : "Código de desbloqueo";
     $("dlgCod").textContent = await codigoDe(clave, cont);
-    $("dlgInfo").textContent = `Equipo ${imei}. Cambia en ${Math.ceil(((cont + 1) * PASO_SEGUNDOS - ahora) / 60)} min.`;
+    $("dlgInfo").textContent = `Equipo ${imei}. Cambia en ${Math.ceil(((cont + 1) * PASO_SEGUNDOS - ahora) / 60)} min.` +
+      (tipo === "desactivar" ? " Quita el control del celular: no lo des al guarda." : "");
     $("dlgCodigo").showModal();
+    registrar(tipo === "desactivar" ? "codigo_desactivar" : "codigo_abrir", imei);
   } catch (e) { alert(e.message); }
 }

@@ -9,7 +9,7 @@ export function alertasDe(e) {
   const a = [], st = estadoDe(e);
   if (st.k === "pend") a.push({ k: "pend", tipo: "pend", txt: "Aún no ha reportado" });
   if (st.k === "mal") a.push({ k: "mal", tipo: "sinrep", txt: `Sin reportar ${hace(e.ultimoReporte?.toMillis?.())}` });
-  if (e.proteccion === "ninguna") a.push({ k: "mal", tipo: "sinbloqueo", txt: "No está bloqueando apps" });
+  if (e.proteccion === "ninguna") a.push({ k: "mal", tipo: "sinbloqueo", txt: "No está bloqueando apps (accesibilidad apagada o sin protección)" });
   (e.consumo?.bloqueadasConsumiendo || []).forEach((x) =>
     a.push({ k: "mal", tipo: "consumo", det: x.p, txt: `App bloqueada consumiendo datos: ${x.n} (${x.kb} KB)` }));
   return a;

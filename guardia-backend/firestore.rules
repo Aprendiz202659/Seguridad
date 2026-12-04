@@ -27,7 +27,8 @@ service cloud.firestore {
 
     // Campos del equipo que cada administrador puede modificar según sus permisos
     function camposAdmin() {
-      return (tiene('editarApps') ? ['appsBloqueadas'] : [])
+      return (esSuper() ? ['revocado'] : [])
+        .concat(tiene('editarApps') ? ['appsBloqueadas'] : [])
         .concat(tiene('ajustes') ? ['ajustesHasta'] : [])
         .concat(tiene('desbloqueoTotal') ? ['desbloqueoHasta'] : [])
         .concat(tiene('permisosCelular') ? ['permisos'] : [])
@@ -79,14 +80,21 @@ service cloud.firestore {
     match /dispositivos/{imei} {
       allow read: if esAdmin() ||
         (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create, delete: if tiene('registrarEquipos') || tiene('confirmarActas');
+      allow create: if tiene('registrarEquipos') || tiene('confirmarActas');
+      allow delete: if esSuper();
 
       allow update: if
         (esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(camposAdmin())) ||
+        // Equipo revocado (revocado == true): su credencial deja de servir aunque alguien tenga el QR
         (request.auth != null &&
          resource.data.uid == request.auth.uid &&
+         resource.data.get('revocado', false) != true &&
          request.resource.data.diff(resource.data).affectedKeys()
-           .hasOnly(['ubicacion', 'bateria', 'ultimoReporte', 'appsBloqueadas', 'proteccion', 'consumo', 'bloqueo', 'version']));
+           .hasOnly(['ubicacion', 'bateria', 'ultimoReporte', 'appsBloqueadas', 'proteccion', 'consumo', 'bloqueo', 'version']) &&
+         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['appsBloqueadas']) ||
+           (request.resource.data.appsBloqueadas is list && request.resource.data.appsBloqueadas.size() <= 300)) &&
+         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['proteccion']) ||
+           request.resource.data.proteccion in ['completa', 'respaldo', 'ninguna', 'desbloqueado']));
 
       match /apps/{id} {
         allow read: if esAdmin();
@@ -94,17 +102,28 @@ service cloud.firestore {
       }
       match /uso/{fecha} {
         allow read: if esAdmin();
-        allow write: if esEquipo(imei) && request.resource.data.size() <= 30;
+        allow create, update, delete: if false;   // el equipo no usa esta colección: cerrada
       }
       match /ubicaciones/{id} {
         allow read: if esAdmin();
-        allow create: if esEquipo(imei) && request.resource.data.size() <= 10;
+        allow create: if false;   // el equipo no usa esta colección: cerrada
       }
     }
 
     match /config/{doc} {
       allow read: if esAdmin() || (doc == 'app' && request.auth != null);
       allow write: if esSuper();
+    }
+
+    // Bitácora: solo se agrega (autor y hora del servidor); nadie edita ni borra; la lee el superadmin.
+    match /bitacora/{id} {
+      allow read: if esSuper();
+      allow create: if esAdmin() &&
+        request.resource.data.keys().hasOnly(['uid', 'email', 'accion', 'imei', 'detalle', 'en']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.en == request.time &&
+        request.resource.data.accion is string && request.resource.data.accion.size() <= 40;
+      allow update, delete: if false;
     }
 
     // El panel no usa esta colección: se cierra.

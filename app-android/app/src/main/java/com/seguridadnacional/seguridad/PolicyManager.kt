@@ -21,7 +21,10 @@ class PolicyManager(private val ctx: Context) {
      * false = PRODUCCIÓN (protección completa: no se puede formatear, ni usar depuración USB, ni cambiar la hora, etc.).
      * Ponlo en true SOLO para un APK de pruebas con celulares que vas a seguir reconfigurando por cable.
      */
-    companion object { const val MODO_PRUEBAS = false }
+    /** Interruptor de pruebas; aunque alguien lo ponga en true, solo actúa en un APK depurable (nunca en el de producción). */
+    private val pruebasSolicitadas = false
+    val MODO_PRUEBAS: Boolean
+        get() = pruebasSolicitadas && (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     private val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
     private val admin = ComponentName(ctx, AdminReceiver::class.java)
@@ -67,7 +70,9 @@ class PolicyManager(private val ctx: Context) {
     /** completa = Device Owner · respaldo = servicio de accesibilidad · ninguna = no bloquea. */
     fun modoProteccion(): String = when {
         esOwner() && desbloqueadoTotal() -> "desbloqueado"
-        esOwner() -> "completa"
+        // Owner sin el servicio de accesibilidad = NO bloquea nada (el bloqueo real es BloqueoService)
+        esOwner() && accesibilidadActiva() -> "completa"
+        esOwner() -> "ninguna"
         accesibilidadActiva() -> "respaldo"
         else -> "ninguna"
     }
@@ -137,27 +142,20 @@ class PolicyManager(private val ctx: Context) {
      * Comprueba, app por app, que el bloqueo REALMENTE quedó puesto (no solo que se ordenó).
      * aplicadas = bloqueadas de verdad · fallidas = el sistema no aceptó el bloqueo · noInstaladas = aún no existen en el equipo.
      */
+    /**
+     * El bloqueo real lo hace BloqueoService (accesibilidad), así que "aplicada" = servicio activo
+     * y app instalada. (Antes se miraba suspendida/oculta, que ya no se usa y daba siempre "fallida".)
+     */
     fun verificarBloqueo(): Map<String, Any> {
         val lista = listaBloqueada().filter { it != me }
-        val aplicadas = mutableListOf<String>(); val fallidas = mutableListOf<String>(); val noInst = mutableListOf<String>()
-        if (!esOwner()) {
-            // Sin Device Owner solo bloquea el servicio de accesibilidad (no se puede comprobar app por app)
-            return mapOf("modo" to modoProteccion(), "aplicadas" to if (accesibilidadActiva()) lista else emptyList<String>(),
-                "fallidas" to if (accesibilidadActiva()) emptyList<String>() else lista, "noInstaladas" to emptyList<String>(),
-                "ajustesOk" to false, "en" to System.currentTimeMillis())
-        }
-        val libre = desbloqueadoTotal()
-        lista.forEach { p ->
-            when {
-                !instalada(p) -> noInst += p
-                libre -> aplicadas += p                       // desbloqueo total ordenado: no se exige bloqueo
-                estaBloqueada(p) -> aplicadas += p
-                else -> fallidas += p
-            }
-        }
-        val ajustesOk = true   // los Ajustes ahora se protegen con el código flotante
+        val acc = accesibilidadActiva()
+        val libre = esOwner() && desbloqueadoTotal()
+        val inst = lista.filter { instalada(it) }
+        val noInst = lista - inst.toSet()
+        val aplicadas = if (acc || libre) inst else emptyList()
+        val fallidas = if (acc || libre) emptyList() else inst
         return mapOf("modo" to modoProteccion(), "aplicadas" to aplicadas, "fallidas" to fallidas, "noInstaladas" to noInst,
-            "ajustesOk" to ajustesOk, "en" to System.currentTimeMillis())
+            "accesibilidad" to acc, "owner" to esOwner(), "ajustesOk" to acc, "en" to System.currentTimeMillis())
     }
 
     /**
@@ -215,7 +213,10 @@ class PolicyManager(private val ctx: Context) {
     }
 
     fun applyLockdown() {
-        if (!esOwner() || !Storage.enrolado(ctx)) return
+        if (!esOwner()) return
+        // Aunque el equipo aún no se haya enrolado con el QR, la app no se puede desinstalar
+        runCatching { dpm.setUninstallBlocked(admin, me, true) }
+        if (!Storage.enrolado(ctx)) return
         liberarSuspendidas()
         activarAccesibilidad()
 

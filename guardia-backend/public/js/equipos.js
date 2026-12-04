@@ -1,5 +1,6 @@
 /* Vista Equipos */
 import { POR_PAGINA } from "./config.js";
+import { esSuper } from "./permisos.js";
 import { $, esc } from "./util.js";
 import { planHtml, valorDe, SIN } from "./grupos.js";
 import { abrirDatos } from "./datosEquipo.js";
@@ -29,7 +30,7 @@ export function renderEquipos() {
       <td>${b != null ? esc(b) + "%" : "—"}<span class="bar"><i style="width:${b ?? 0}%;background:${col}"></i></span></td>
       <td>${planHtml(e)}</td>
       <td>${hace(e.ultimoReporte?.toMillis?.())}</td>
-      <td><div class="acc"><button class="s" data-a="mapa" data-i="${esc(e.imei)}">Mapa</button><button class="s" data-a="qr" data-i="${esc(e.imei)}">QR</button><button class="s" data-a="codigo" data-i="${esc(e.imei)}">Código</button><button class="s" data-a="apps" data-i="${esc(e.imei)}">Apps</button><button class="s" data-a="datos" data-i="${esc(e.imei)}">Datos</button></div></td></tr>`;
+      <td><div class="acc"><button class="s" data-a="mapa" data-i="${esc(e.imei)}">Mapa</button><button class="s" data-a="qr" data-i="${esc(e.imei)}">QR</button><button class="s" data-a="codigo" data-i="${esc(e.imei)}">Código</button>${esSuper() ? `<button class="s" data-a="codigoDes" data-i="${esc(e.imei)}">Desactivar</button>` : ""}<button class="s" data-a="apps" data-i="${esc(e.imei)}">Apps</button><button class="s" data-a="datos" data-i="${esc(e.imei)}">Datos</button></div></td></tr>`;
   }).join("");
   $("vacioEquipos").hidden = lista.length > 0;
   $("pInfo").textContent = lista.length ? `Mostrando ${(S.pagina - 1) * POR_PAGINA + 1}-${(S.pagina - 1) * POR_PAGINA + vis.length} de ${lista.length} equipos · Página ${S.pagina} de ${pags}` : "";
@@ -47,7 +48,7 @@ $("pNext").onclick = () => { S.pagina++; renderEquipos(); };
 export function accion(ev) {
   const b = ev.target.closest("[data-a]"); if (!b) return;
   const i = b.dataset.i;
-  ({ qr: () => mostrarQR(i), codigo: () => mostrarCodigo(i), apps: () => abrirApps(i), mapa: () => irMapa(i), consumo: () => abrirConsumo(i), datos: () => abrirDatos(i) })[b.dataset.a]?.();
+  ({ qr: () => mostrarQR(i), codigo: () => mostrarCodigo(i), codigoDes: () => esSuper() && mostrarCodigo(i, "desactivar"), apps: () => abrirApps(i), mapa: () => irMapa(i), consumo: () => abrirConsumo(i), datos: () => abrirDatos(i) })[b.dataset.a]?.();
 }
 
 $("filasEquipos").onclick = accion;

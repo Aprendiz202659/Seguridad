@@ -203,7 +203,7 @@ class LocationService : Service() {
         if (loc != null) datos["ubicacion"] = mapOf("lat" to loc.latitude, "lng" to loc.longitude, "precision" to loc.accuracy)
         consumo?.let { datos["consumo"] = it }
         datos["bloqueo"] = PolicyManager(this).verificarBloqueo()
-        Actualizador.versionActual(this).let { datos["version"] = mapOf("code" to it.first, "name" to it.second) }
+        Actualizador.versionActual(this).let { datos["version"] = mapOf("code" to it.first, "name" to it.second, "sdk" to android.os.Build.VERSION.SDK_INT) }
         val ref = db.document("dispositivos/$imei")
         val ok = { Storage.marcarReporte(this); Storage.guardarError(this, null) }
         ref.update(datos).addOnSuccessListener { ok() }.addOnFailureListener { e ->

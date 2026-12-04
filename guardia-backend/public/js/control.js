@@ -1,3 +1,4 @@
+import { registrar } from "./bitacora.js";
 /* Control del equipo */
 import { db, doc, updateDoc } from "./firebase.js";
 import { $, esc } from "./util.js";
@@ -40,7 +41,7 @@ $("desbBox").onclick = async (ev) => {
   const b = ev.target.closest("[data-d]"); if (!b || !S.appsImei) return;
   const min = Number(b.dataset.d);
   if (min && !confirm("¿Desbloquear totalmente este celular? Quedará sin bloqueos hasta que lo restaures o venza el tiempo.")) return;
-  try { await updateDoc(doc(db, "dispositivos", S.appsImei), { desbloqueoHasta: min ? Date.now() + min * 60000 : 0 }); }
+  try { await updateDoc(doc(db, "dispositivos", S.appsImei), { desbloqueoHasta: min ? Date.now() + min * 60000 : 0 }); registrar("desbloqueo_total", S.appsImei, min ? `${min} min` : "restaurar"); }
   catch (err) { alert("No se pudo guardar: " + err.message); }
 };
 

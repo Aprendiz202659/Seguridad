@@ -1,3 +1,4 @@
+import { registrar } from "./bitacora.js";
 /* Aplicaciones y reglas */
 import { db, arrayRemove, arrayUnion, doc, getDoc, updateDoc } from "./firebase.js";
 import { $, esc } from "./util.js";
@@ -56,6 +57,7 @@ $("filasApps").addEventListener("change", async (ev) => {
   try {
     if (cb.dataset.pkg === AJ) {   // encendido = bloqueado (pide código); apagado = abierto hasta que lo vuelvas a encender
       await updateDoc(doc(db, "dispositivos", S.appsImei), { ajustesHasta: cb.checked ? 0 : Date.now() + 525600 * 60000 });
+      registrar("ajustes_" + (cb.checked ? "bloqueados" : "habilitados"), S.appsImei);
       return;
     }
     await updateDoc(doc(db, "dispositivos", S.appsImei), { appsBloqueadas: cb.checked ? arrayUnion(cb.dataset.pkg) : arrayRemove(cb.dataset.pkg) });

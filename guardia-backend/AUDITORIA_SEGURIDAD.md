@@ -21,7 +21,7 @@ No pude probar contra el Firebase real ni compilar la app; el panel se probó en
 | 12 | Baja | App | Receptores `BootReceiver` y `ActualizacionReceiver` accesibles desde otras apps. | `exported="false"`. |
 | 13 | Baja | Bloqueo por código | Abrir dos apps bloqueadas en menos de 1,2 s dejaba pasar la segunda. | El antirrebote ahora es por aplicación. |
 | 14 | Baja | Ventana del código | Podía recibir toques si otra app la tapaba. | `filterTouchesWhenObscured`. |
-| 15 | Baja | Caché | Archivos viejos y nuevos mezclados podían dejar el panel en blanco. | `Cache-Control: no-cache` para html/js/css. |
+| 15 | Baja | Caché | Archivos viejos y nuevos mezclados podían dejar el panel en blanco. | `Cache-Control: no-cache` para html/js/css. (La política de referencia es `strict-origin-when-cross-origin`: con `no-referrer` OpenStreetMap bloquea los mosaicos del mapa.) |
 
 El resto del panel ya escapaba bien los textos (no encontré XSS) y los datos sensibles de la app van en `EncryptedSharedPreferences`.
 
@@ -47,3 +47,17 @@ El resto del panel ya escapaba bien los textos (no encontré XSS) y los datos se
 - Los QR de vinculación contienen la clave del equipo: trátalos como secretos y no los dejes en pantalla ni los envíes por chat.
 - La protección depende del servicio de accesibilidad y de que el celular sea Device Owner; un celular con root o sin Device Owner puede saltársela.
 - `app/src/main/java/.../AppsActivity.kt` (solo en tu copia) no se usa en ninguna parte; puedes borrarla.
+
+---
+## Ronda 2 — "Vías de evasión" (commit 8239be8)
+
+| # | Hallazgo | Estado |
+|---|----------|--------|
+| 1 | Código de abrir apps = código que desactiva el equipo | **Corregido.** `release()` ahora pide un código de DESACTIVACIÓN con clave derivada aparte (`HMAC(claveEquipo,"release-v1")`), solo vale la hora actual, contador de fallos propio, siempre se pide (sin sesión ni gracia). El panel lo muestra con el botón «Desactivar» (solo superadmin) y queda en bitácora. |
+| 2 | Factory reset por recovery / FRP | **Sin cambio de código. Requiere prueba en hardware.** FRP solo existe en Android 11+ (API 30); en 9–10 no hay protección posible por DPM. Además puede necesitar el ID ofuscado de la cuenta, no el correo. Ahora la app reporta `version.sdk` para inventariar la flota. |
+| 3 | QR = credencial sin revocación | **Mitigado.** Regla `revocado`: si el superadmin pone `revocado:true` en el equipo, su credencial deja de escribir. `ubicaciones` y `uso` cerradas; `proteccion` solo acepta 4 valores; `appsBloqueadas` máx. 300. *Pendiente a propósito:* el equipo aún puede editar `appsBloqueadas` porque la edición desde el celular es una función pedida; quitarla exige que el celular envíe una "solicitud" y el panel la apruebe. |
+| 4 | Panel mostraba "completa" sin accesibilidad | **Corregido.** Owner sin servicio de accesibilidad = "ninguna" (alerta roja). El reporte incluye `accesibilidad` y `owner`. `configurar_celular.ps1` ahora hace `pm grant WRITE_SECURE_SETTINGS`. |
+| 5 | `verificarBloqueo()` saturado | **Corregido.** Mide "servicio activo + app instalada". La detección por consumo ahora suma Wi‑Fi + móvil. |
+| 6 | Ventanas menores | Bloqueo de desinstalación se aplica al ser Owner aunque no esté enrolado. `MODO_PRUEBAS` solo actúa en APK depurable. Borrar equipos: solo superadmin. Bitácora `bitacora` (solo-agregar) con desbloqueo total, ajustes y consulta de códigos. *Sin resolver:* root puede editar SharedPreferences (inherente a un equipo rooteado). |
+
+Pruebas nuevas en `tests/reglas.test.mjs` (describe "Informe de evasión"). El código Android no se compiló aquí: compílalo y prueba en un celular.

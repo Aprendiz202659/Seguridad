@@ -32,9 +32,10 @@ object ConsumoDatos {
         b.rxBytes + b.txBytes
     } catch (e: Exception) { 0L }
 
-    private fun porUid(nsm: NetworkStatsManager, desde: Long, hasta: Long): Map<Int, Long> {
+    private fun porUid(nsm: NetworkStatsManager, desde: Long, hasta: Long, wifi: Boolean = false): Map<Int, Long> {
         val mapa = mutableMapOf<Int, Long>()
-        val st = nsm.querySummary(ConnectivityManager.TYPE_MOBILE, null, desde, hasta)
+        val st = if (wifi) nsm.querySummary(ConnectivityManager.TYPE_WIFI, "", desde, hasta)
+                 else nsm.querySummary(ConnectivityManager.TYPE_MOBILE, null, desde, hasta)
         try {
             val b = NetworkStats.Bucket()
             while (st.hasNextBucket()) {
@@ -52,7 +53,10 @@ object ConsumoDatos {
         val ahora = System.currentTimeMillis()
         val dia = inicioDia()
         val hoy = porUid(nsm, dia, ahora)
-        val reciente = porUid(nsm, ahora - VENTANA_MS, ahora)
+        val recienteMovil = porUid(nsm, ahora - VENTANA_MS, ahora)
+        // Wi-Fi también cuenta para detectar apps bloqueadas que siguen usando red
+        val recienteWifi = runCatching { porUid(nsm, ahora - VENTANA_MS, ahora, true) }.getOrDefault(emptyMap())
+        val reciente = (recienteMovil.keys + recienteWifi.keys).associateWith { (recienteMovil[it] ?: 0L) + (recienteWifi[it] ?: 0L) }
 
         fun nombre(p: String): String = try {
             pm.getApplicationLabel(pm.getApplicationInfo(p, PackageManager.MATCH_UNINSTALLED_PACKAGES)).toString()
